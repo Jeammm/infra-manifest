@@ -16,6 +16,13 @@ spec:
     server: https://kubernetes.default.svc
     namespace: archery-tracker
   revisionHistoryLimit: 3
+  # The API server stores a status stub in StatefulSet claim templates, which
+  # server-side diffing reports as drift forever.
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      jqPathExpressions:
+        - .spec.volumeClaimTemplates[]?.status
   syncPolicy:
     automated:
       prune: true
@@ -23,3 +30,4 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+      - RespectIgnoreDifferences=true
