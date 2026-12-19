@@ -70,7 +70,9 @@ install_k3s() {
     if command -v k3s &>/dev/null; then
         info "k3s already installed — skipping"
     else
-        curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--disable traefik" sh -
+        sudo mkdir -p /etc/rancher/k3s
+        sudo cp "${REPO_DIR}/bootstrap/k3s-config.yaml" /etc/rancher/k3s/config.yaml
+        curl -sfL https://get.k3s.io | sh -
         info "k3s installed"
     fi
 
