@@ -1,17 +1,21 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: whoami
+  name: quickstart-chat
   namespace: argocd
+  # Deleting the Application also deletes the app's resources.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
+  project: apps
   source:
-    repoURL: https://github.com/Jeammm/infra-manifest.git
-    path: manifests/apps/whoami
+    repoURL: https://github.com/jeammm/quickstart-chat.git
     targetRevision: main
+    path: k8s
   destination:
     server: https://kubernetes.default.svc
-    namespace: whoami
+    namespace: quickstart-chat
+  revisionHistoryLimit: 3
   syncPolicy:
     automated:
       prune: true

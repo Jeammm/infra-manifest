@@ -1,0 +1,27 @@
+# Argo CD manages its own install: upstream manifest pinned to a version,
+# plus the patches in manifests/argocd. To upgrade, change the version there.
+# No resources-finalizer on purpose: deleting this Application must never
+# delete Argo CD itself.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/Jeammm/infra-manifest.git
+    path: manifests/argocd
+    targetRevision: main
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  revisionHistoryLimit: 3
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

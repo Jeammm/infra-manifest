@@ -1,23 +1,24 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: archery-tracker
+  name: whoami
   namespace: argocd
+  # Deleting the Application also deletes the app's resources.
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
+  project: apps
   source:
-    repoURL: https://github.com/jeammm/archery-tracker
+    repoURL: https://github.com/Jeammm/infra-manifest.git
     targetRevision: main
-    path: k8s
+    path: manifests/apps/whoami
   destination:
     server: https://kubernetes.default.svc
-    namespace: archery-tracker
+    namespace: whoami
+  revisionHistoryLimit: 3
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-      - ServerSideApply=true

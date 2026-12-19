@@ -6,7 +6,7 @@ This guide walks you through deploying a **frontend app from its own repository*
 
 1. **Frontend repo**: Your app code + Dockerfile + a `deploy/` directory with Kubernetes manifests (Deployment, Service, Ingress).
 2. **CI (e.g. GitHub Actions)**: On push to `main`, build the image, push to a container registry (GHCR, Docker Hub, etc.).
-3. **Control plane (this repo)**: One ArgoCD Application (`apps/frontend.yaml`) points to your frontend repo and path `deploy/`. ArgoCD syncs that path and deploys the app.
+3. **Control plane (this repo)**: One ArgoCD Application (`apps/workloads/frontend.yaml`) points to your frontend repo and path `deploy/`. ArgoCD syncs that path and deploys the app.
 4. **Cloudflare Tunnel**: The Ingress in your app repo uses `ingressClassName: cloudflare-tunnel`, so the controller creates the tunnel route and DNS automatically.
 
 ---
@@ -165,7 +165,7 @@ spec:
                   number: 80
 ```
 
-**Namespace:** Rely on ArgoCD's `CreateNamespace=true` (set in `apps/frontend.yaml`). Ensure every resource in `deploy/` has `namespace: frontend`.
+**Namespace:** Rely on ArgoCD's `CreateNamespace=true` (set in `apps/workloads/frontend.yaml`). Ensure every resource in `deploy/` has `namespace: frontend`.
 
 ---
 
@@ -216,7 +216,7 @@ jobs:
 
 ## Step 5: Register the app in the control plane (this repo)
 
-**1. Add `apps/frontend.yaml`:**
+**1. Add `apps/workloads/frontend.yaml`:**
 
 ```yaml
 apiVersion: argoproj.io/v1alpha1
@@ -225,7 +225,7 @@ metadata:
   name: frontend
   namespace: argocd
 spec:
-  project: default
+  project: apps
   source:
     repoURL: https://github.com/Jeammm/my-frontend.git
     path: deploy
@@ -241,10 +241,12 @@ spec:
       - CreateNamespace=true
 ```
 
-**2. Commit and push:**
+**2. Allow it in the `apps` project** (`apps/projects.yaml`): add the `frontend` namespace to `destinations` and your repo URL to `sourceRepos`.
+
+**3. Commit and push:**
 
 ```bash
-git add apps/frontend.yaml
+git add apps/workloads/frontend.yaml apps/projects.yaml
 git commit -m "Add frontend app"
 git push origin main
 ```

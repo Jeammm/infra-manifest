@@ -1,0 +1,48 @@
+# Two projects keep cluster plumbing and user apps apart:
+#   platform: Argo CD itself, sealed-secrets, the Cloudflare tunnel (any namespace, any kind)
+#   apps:     the user apps, only into their own namespaces, cluster-wide kinds limited to Namespace
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: Cluster platform components
+  sourceRepos:
+    - https://github.com/Jeammm/infra-manifest.git
+    - https://bitnami.github.io/sealed-secrets
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  description: User applications
+  sourceRepos:
+    - https://github.com/Jeammm/infra-manifest.git
+    - https://github.com/jeammm/archery-tracker
+    - https://github.com/jeammm/quickstart-chat.git
+    - https://github.com/argoproj/argocd-example-apps.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: archery-tracker
+    - server: https://kubernetes.default.svc
+      namespace: quickstart-chat
+    - server: https://kubernetes.default.svc
+      namespace: whoami
+    - server: https://kubernetes.default.svc
+      namespace: guestbook
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

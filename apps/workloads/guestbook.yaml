@@ -3,18 +3,23 @@ kind: Application
 metadata:
   name: guestbook
   namespace: argocd
+  # Deleting the Application also deletes the app's resources.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
+  project: apps
+  # Upstream example app plus our own ingress for it.
   sources:
     - repoURL: https://github.com/argoproj/argocd-example-apps.git
-      path: guestbook
       targetRevision: master
+      path: guestbook
     - repoURL: https://github.com/Jeammm/infra-manifest.git
-      path: manifests/apps/guestbook
       targetRevision: main
+      path: manifests/apps/guestbook
   destination:
     server: https://kubernetes.default.svc
     namespace: guestbook
+  revisionHistoryLimit: 3
   syncPolicy:
     automated:
       prune: true

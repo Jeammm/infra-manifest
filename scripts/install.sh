@@ -116,23 +116,19 @@ install_argocd() {
         kubectl create namespace argocd
     fi
 
-    # Server-side apply avoids 256KB annotation limit on large CRDs (e.g. applicationsets.argoproj.io)
-    kubectl apply --server-side --force-conflicts -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-
-    info "Waiting for ArgoCD server..."
-    kubectl rollout status deployment argocd-server -n argocd --timeout=600s
-
-    info "Configuring ArgoCD for insecure mode (TLS terminated at Cloudflare edge)..."
-    if kubectl -n argocd get configmap argocd-cmd-params-cm &>/dev/null; then
-        kubectl -n argocd patch configmap argocd-cmd-params-cm \
-            --type merge -p '{"data":{"server.insecure":"true"}}'
-    else
-        kubectl -n argocd create configmap argocd-cmd-params-cm \
-            --from-literal=server.insecure=true
+    # The kustomization leaves argocd-secret out (so Argo CD, managing itself,
+    # never touches the admin password); create it empty for a fresh install.
+    if ! kubectl -n argocd get secret argocd-secret &>/dev/null; then
+        kubectl -n argocd create secret generic argocd-secret
+        kubectl -n argocd label secret argocd-secret \
+            app.kubernetes.io/name=argocd-secret app.kubernetes.io/part-of=argocd
     fi
 
-    kubectl -n argocd rollout restart deployment argocd-server
-    info "Waiting for ArgoCD server restart (old pod may take a minute to drain)..."
+    # Same pinned manifests Argo CD later syncs for itself (apps/platform/argocd.yaml).
+    # Server-side apply avoids the 256KB annotation limit on the large CRDs.
+    kubectl apply --server-side --force-conflicts -k "${REPO_DIR}/manifests/argocd"
+
+    info "Waiting for ArgoCD server..."
     kubectl rollout status deployment argocd-server -n argocd --timeout=600s
     info "ArgoCD ready"
 }
@@ -143,7 +139,7 @@ install_argocd() {
 install_sealed_secrets() {
     step "Installing Sealed Secrets"
 
-    helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets 2>/dev/null || true
+    helm repo add sealed-secrets https://bitnami.github.io/sealed-secrets 2>/dev/null || true
     helm repo update sealed-secrets
 
     helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \

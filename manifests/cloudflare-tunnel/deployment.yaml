@@ -51,11 +51,11 @@ spec:
                 fieldRef:
                   fieldPath: metadata.namespace
             - name: CLOUDFLARED_IMAGE
-              value: cloudflare/cloudflared:latest
+              value: cloudflare/cloudflared:2026.12.2
             - name: CLOUDFLARED_IMAGE_PULL_POLICY
               value: IfNotPresent
             - name: CLOUDFLARED_REPLICA_COUNT
-              value: "2"
+              value: "1"
           resources:
             requests:
               cpu: 50m

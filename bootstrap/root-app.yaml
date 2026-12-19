@@ -1,3 +1,5 @@
+# App of apps. Applied once by hand (scripts/install.sh); everything else
+# comes from git. It reads every YAML under apps/, including subfolders.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -11,9 +13,12 @@ spec:
     repoURL: https://github.com/Jeammm/infra-manifest.git
     path: apps
     targetRevision: main
+    directory:
+      recurse: true
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
+  revisionHistoryLimit: 3
   syncPolicy:
     automated:
       prune: true

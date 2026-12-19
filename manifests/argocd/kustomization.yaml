@@ -1,0 +1,27 @@
+# Argo CD, self-managed. Bootstrap with:  kubectl apply --server-side -k manifests/argocd
+# Upgrade: change the version in the URL below, commit, push.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+
+resources:
+  - https://raw.githubusercontent.com/argoproj/argo-cd/v3.3.2/manifests/install.yaml
+  - ingress.yaml
+
+patches:
+  # TLS ends at the Cloudflare edge, so the server speaks plain HTTP.
+  - path: patches/argocd-cmd-params-cm.yaml
+  # Not used here: Dex (no SSO), notifications (none set up),
+  # ApplicationSet controller (no ApplicationSets). argocd-secret is
+  # dropped from the output so Argo CD never touches the admin password.
+  - path: patches/remove-unused.yaml
+  - path: patches/resources.yaml
+  # After an unclean reboot the repo-server pod restarts in place, keeps its
+  # emptyDir, and the upstream "ln -s" fails with "Already exists" forever.
+  - target:
+      kind: Deployment
+      name: argocd-repo-server
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/initContainers/0/args/0
+        value: /bin/cp --update=none /usr/local/bin/argocd /var/run/argocd/argocd && /bin/ln -sf /var/run/argocd/argocd /var/run/argocd/argocd-cmp-server
