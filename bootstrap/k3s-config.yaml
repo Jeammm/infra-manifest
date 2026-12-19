@@ -7,8 +7,3 @@ kube-controller-manager-arg:
   # Remove finished/failed pods quickly (default 12500 lets them pile up
   # after every power cut).
   - terminated-pod-gc-threshold=20
-kubelet-arg:
-  # Stop pods cleanly on a normal shutdown/reboot instead of leaving
-  # "Unknown"/"ContainerStatusUnknown" pods behind.
-  - shutdown-grace-period=60s
-  - shutdown-grace-period-critical-pods=15s

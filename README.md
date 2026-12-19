@@ -33,7 +33,7 @@ Production-grade GitOps control plane for a k3s home lab server, powered by Argo
 infra-manifest/
 ├── bootstrap/
 │   ├── root-app.yaml              # App of apps: syncs apps/ (with subfolders); applied once by hand
-│   └── k3s-config.yaml            # /etc/rancher/k3s/config.yaml (no traefik/servicelb, pod GC, graceful shutdown)
+│   └── k3s-config.yaml            # /etc/rancher/k3s/config.yaml (no traefik/servicelb, fast pod GC)
 ├── apps/                          # Argo CD Applications (one file each)
 │   ├── projects.yaml              #   AppProjects: platform, apps
 │   ├── platform/                  #   project "platform": cluster plumbing, no finalizers
